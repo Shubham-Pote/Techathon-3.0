@@ -1,267 +1,145 @@
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { FiDownload } from "react-icons/fi";
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+import { FiDownload } from "react-icons/fi"
+
+const palette = {
+  ink: "#211b14",
+  muted: "#574b3d",
+  paper: "#f4efe5",
+  rule: "#bdb09b",
+}
+
+function linesOf(value) {
+  return (Array.isArray(value) ? value : [value])
+    .filter(item => typeof item === "string" && item.trim())
+    .map(item => item.trim().replace(/₹\s*/g, "Rs. "))
+}
+
+async function saveSchemePdf(scheme, details, benefits, proc) {
+  const { jsPDF } = await import("jspdf")
+  const doc = new jsPDF()
+  const { width, height } = doc.internal.pageSize
+  const margin = 16
+  const measure = width - 2 * margin
+  const bottom = height - 22
+  let y = 0
+
+  function startPage() {
+    doc.setFillColor(palette.paper)
+    doc.rect(0, 0, width, 25, "F")
+    doc.setFont("helvetica", "bold").setFontSize(13).setTextColor(palette.ink)
+    doc.text("Krishiculture", margin, 16)
+    y = 36
+  }
+
+  function keepSpace(space) {
+    if (y + space <= bottom) return
+    doc.addPage()
+    startPage()
+  }
+
+  function write(text, { size = 11, leading = 5.5, bold = false, indent = 0 } = {}) {
+    doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(size)
+    const lines = doc.splitTextToSize(text, measure - indent)
+    for (const line of lines) {
+      keepSpace(leading)
+      doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(size).setTextColor(palette.ink)
+      doc.text(line, margin + indent, y)
+      y += leading
+    }
+  }
+
+  function section(label, space = 19) {
+    y += 3
+    keepSpace(space)
+    doc.setDrawColor(palette.rule)
+    doc.line(margin, y - 2, width - margin, y - 2)
+    y += 5
+    write(label, { size: 13, bold: true, leading: 8 })
+  }
+
+  function list(label, items, numbered = false) {
+    if (!items.length) return
+    section(label, numbered && items.length > 1 ? 28 : 19)
+    items.forEach((item, index) => {
+      if (numbered) {
+        keepSpace(6)
+        doc.setFont("helvetica", "normal").setFontSize(11).setTextColor(palette.muted)
+        doc.text(String(index + 1) + ".", margin, y)
+      }
+      write(item, { indent: numbered ? 8 : 0 })
+      y += 2
+    })
+  }
+
+  startPage()
+  const name = linesOf(scheme.scheme_name)[0] || "Scheme details"
+  write(name, { size: 20, bold: true, leading: 8.5 })
+  const facts = linesOf([scheme.state, proc.mode])
+  if (facts.length) write(facts.join(" / "), { size: 10 })
+  y += 4
+  list("Overview", [...linesOf(details.description), ...linesOf(details.technical_highlights)])
+  list("Financial assistance", linesOf(details.financial_assistance_summary))
+
+  const records = Array.isArray(benefits.assistance_details) ? benefits.assistance_details : []
+  const authority = linesOf(benefits.disbursing_authority)[0]
+  if (records.length || authority) {
+    section("Benefits")
+    for (const record of records) {
+      const title = linesOf(record?.scheme_component)[0]
+      const assistance = linesOf(record?.assistance)[0]
+      const limit = linesOf(record?.max_limit)[0]
+      const agency = linesOf(record?.implementing_agency)[0]
+      if (title) {
+        keepSpace(16)
+        write(title, { bold: true })
+      }
+      if (assistance) write(assistance)
+      if (limit) write("Maximum: " + limit)
+      if (agency) write("Agency: " + agency)
+      y += 3
+    }
+    if (authority) write("Disbursing authority: " + authority)
+  }
+
+  list("Eligibility", linesOf(scheme.eligibility))
+  list("Application steps", linesOf(proc.steps), true)
+  list("Application information", [...new Set(linesOf([proc.portal_name, proc.portal_url, proc.application_status_url, proc.payment_note]))])
+  list("Documents required", linesOf(scheme.documents_required))
+
+  const pages = doc.getNumberOfPages()
+  for (let page = 1; page <= pages; page++) {
+    doc.setPage(page)
+    doc.setDrawColor(palette.rule)
+    doc.line(margin, height - 16, width - margin, height - 16)
+    doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(palette.muted)
+    doc.text("Krishiculture", margin, height - 10)
+    doc.text(page + " / " + pages, width - margin, height - 10, { align: "right" })
+  }
+  doc.save(name.replace(/\s+/g, "_") + "_Details.pdf")
+}
 
 export default function DownloadButton({ scheme, details, benefits, proc }) {
-  const { t } = useTranslation();
-  const [downloadStatus, setDownloadStatus] = useState("idle");
-
-  const savePdf = async () => {
-    const { jsPDF } = await import("jspdf");
-    const doc = new jsPDF();
-    const pageWidth  = doc.internal.pageSize.width;   // 210 mm
-    const pageHeight = doc.internal.pageSize.height;  // 297 mm
-    const margin      = 15;
-    const contentWidth = pageWidth - margin * 2;      // 180 mm
-
-    // ── Colour palette ──────────────────────────────────────
-    const C = {
-      emerald:      [22,  163,  74],   // #16a34a  emerald-600
-      emeraldLight: [209, 250, 229],   // #d1fae5  emerald-100
-      white:        [255, 255, 255],
-      dark:         [17,   24,  39],   // gray-900
-      gray6:        [75,   85,  99],   // gray-600
-      gray4:        [156, 163, 175],   // gray-400
-      gray2:        [229, 231, 235],   // gray-200
-    };
-
-    let y = 0;
-
-    // ── Overflow guard (re-draws header on each new page) ──
-    const checkPageOverflow = (spaceNeeded = 10) => {
-      if (y + spaceNeeded > pageHeight - 22) {
-        doc.addPage();
-        drawHeader();
-        y = 40;
-      }
-    };
-
-    /* ======================================================
-       HEADER BAND  (repeats on every page)
-       ====================================================== */
-    const drawHeader = () => {
-      // Green background bar
-      doc.setFillColor(...C.emerald);
-      doc.rect(0, 0, pageWidth, 30, "F");
-
-      // --- Logo icon (SVG viewBox 0 0 24 24, scaled to 8 mm) ---
-      const s      = 8 / 24;
-      const lx     = margin;
-      const ly     = 7;
-
-      doc.setDrawColor(...C.white);
-      doc.setFillColor(...C.white);
-      doc.setLineWidth(0.55);
-
-      // Outer circle
-      doc.circle(lx + 12 * s, ly + 12 * s, 9 * s, "S");
-
-      // Leaf body (two cubic beziers, closed & filled)
-      doc.lines(
-        [
-          [ 3 * s,     0,       5.8 * s, -2 * s,   6.5 * s, -6 * s],
-          [-4 * s,     0,      -6.5 * s,  2.5 * s, -6.5 * s, 6 * s],
-        ],
-        lx + 9.5 * s,
-        ly + 14.5 * s,
-        [1, 1],
-        "FD",
-        true
-      );
-
-      // Stem
-      doc.lines(
-        [[0, 1.5 * s, 0.5 * s, 2.5 * s, 1.5 * s, 3.5 * s]],
-        lx + 9.5 * s,
-        ly + 14.5 * s,
-        [1, 1],
-        "S"
-      );
-
-      // Brand name
-      doc.setFontSize(14);
-      doc.setFont(undefined, "bold");
-      doc.setTextColor(...C.white);
-      doc.text("Krishiculture", lx + 24 * s + 3, ly + 12 * s + 2);
-
-      // Portal URL — right-aligned, subtle
-      doc.setFontSize(8);
-      doc.setFont(undefined, "normal");
-      doc.setTextColor(...C.emeraldLight);
-      doc.text(
-        "krishiculture.in",
-        pageWidth - margin,
-        ly + 12 * s + 2,
-        { align: "right" }
-      );
-
-      // Thin white rule at bottom of band
-      doc.setDrawColor(...C.white);
-      doc.setLineWidth(0.25);
-      doc.line(0, 30, pageWidth, 30);
-    };
-
-    drawHeader();
-    y = 40;
-
-    /* ======================================================
-       SCHEME TITLE BLOCK
-       ====================================================== */
-    const schemeName = scheme?.scheme_name || "Scheme Details";
-
-    doc.setFontSize(20);
-    doc.setFont(undefined, "bold");
-    doc.setTextColor(...C.dark);
-    const nameLines = doc.splitTextToSize(schemeName, contentWidth);
-    nameLines.forEach((line) => {
-      doc.text(line, margin, y);
-      y += 9;
-    });
-
-    // Emerald accent underline
-    doc.setDrawColor(...C.emerald);
-    doc.setLineWidth(1.2);
-    doc.line(margin, y, margin + Math.min(schemeName.length * 2.8, contentWidth * 0.6), y);
-    doc.setLineWidth(0.2);
-    y += 5;
-
-    // "Generated on" date
-    const today = new Date().toLocaleDateString("en-IN", {
-      day: "numeric", month: "long", year: "numeric",
-    });
-    doc.setFontSize(8.5);
-    doc.setFont(undefined, "italic");
-    doc.setTextColor(...C.gray4);
-    doc.text(`${today}`, margin, y);
-    y += 12;
-
-    /* ======================================================
-       CONTENT SECTION HELPER
-       ====================================================== */
-    const addSection = (title, content, numbered = false) => {
-      if (!content || (Array.isArray(content) && content.length === 0)) return;
-      if (typeof content === "string" && content.trim() === "") return;
-
-      checkPageOverflow(24);
-
-      // Section header pill (light green rounded rect)
-      doc.setFillColor(...C.emeraldLight);
-      doc.roundedRect(margin, y - 4.5, contentWidth, 11, 2, 2, "F");
-
-      // Left accent bar
-      doc.setFillColor(...C.emerald);
-      doc.rect(margin, y - 4.5, 3, 11, "F");
-
-      doc.setFontSize(11);
-      doc.setFont(undefined, "bold");
-      doc.setTextColor(...C.emerald);
-      doc.text(title, margin + 7, y + 3);
-      y += 14;
-
-      // Body text
-      doc.setFontSize(10.5);
-      doc.setFont(undefined, "normal");
-      doc.setTextColor(...C.dark);
-
-      const addTextBlock = (text, prefix = "") => {
-        const lines = doc.splitTextToSize(prefix + String(text), contentWidth - 12);
-        lines.forEach((line) => {
-          checkPageOverflow(8);
-          // Reset after possible page-overflow header redraw
-          doc.setFontSize(10.5);
-          doc.setFont(undefined, "normal");
-          doc.setTextColor(...C.dark);
-          doc.text(line, margin + 6, y);
-          y += 6.5;
-        });
-      };
-
-      if (Array.isArray(content)) {
-        content.forEach((item, index) => {
-          checkPageOverflow(10);
-          const prefix = numbered ? `${index + 1}.  ` : "•  ";
-          addTextBlock(item, prefix);
-          y += 1.5;
-        });
-      } else if (typeof content === "object" && content !== null) {
-        Object.values(content).forEach((val, index) => {
-          checkPageOverflow(10);
-          const prefix = numbered ? `${index + 1}.  ` : "•  ";
-          addTextBlock(val, prefix);
-          y += 1.5;
-        });
-      } else {
-        addTextBlock(content);
-      }
-
-      // Light divider after section
-      doc.setDrawColor(...C.gray2);
-      doc.setLineWidth(0.3);
-      doc.line(margin, y + 2, pageWidth - margin, y + 2);
-      y += 10;
-    };
-
-    /* ======================================================
-       CONTENT
-       ====================================================== */
-    addSection("Details",              details);
-    addSection("Benefits",             benefits);
-    addSection("Eligibility",          scheme?.eligibility);
-    addSection("Application Process",  proc?.steps);
-    addSection("Documents Required",   scheme?.documents_required);
-
-    /* ======================================================
-       FOOTER  (all pages)
-       ====================================================== */
-    const totalPages = doc.internal.getNumberOfPages();
-
-    for (let i = 1; i <= totalPages; i++) {
-      doc.setPage(i);
-
-      // Footer rule
-      doc.setDrawColor(...C.gray2);
-      doc.setLineWidth(0.4);
-      doc.line(margin, pageHeight - 16, pageWidth - margin, pageHeight - 16);
-
-      // Left: branding
-      doc.setFontSize(8);
-      doc.setFont(undefined, "normal");
-      doc.setTextColor(...C.gray4);
-      doc.text(
-        "Krishiculture Portal  ·  krishiculture.in",
-        margin,
-        pageHeight - 9
-      );
-
-      // Right: page number
-      doc.text(
-        `Page ${i} of ${totalPages}`,
-        pageWidth - margin,
-        pageHeight - 9,
-        { align: "right" }
-      );
-    }
-
-    doc.save(`${schemeName.replace(/\s+/g, "_")}_Details.pdf`);
-  };
+  const { t } = useTranslation()
+  const [status, setStatus] = useState("idle")
 
   async function handleDownload() {
-    setDownloadStatus("loading");
+    setStatus("loading")
     try {
-      await savePdf();
-      setDownloadStatus("idle");
+      await saveSchemePdf(scheme, details, benefits, proc)
+      setStatus("idle")
     } catch {
-      setDownloadStatus("error");
+      setStatus("error")
     }
   }
 
   return (
     <div className="kc-download">
-      <button type="button" onClick={handleDownload} disabled={downloadStatus === "loading"} className="kc-button kc-button-outline">
+      <button type="button" onClick={handleDownload} disabled={status === "loading"} className="kc-button kc-button-outline">
         <FiDownload aria-hidden="true" />
-        {t(downloadStatus === "loading" ? "schemeDetail.preparingDownload" : "schemeDetail.download")}
+        {t(status === "loading" ? "schemeDetail.preparingDownload" : "schemeDetail.download")}
       </button>
-      {downloadStatus === "error" && <p role="alert">{t("schemeDetail.downloadError")}</p>}
+      {status === "error" && <p role="alert">{t("schemeDetail.downloadError")}</p>}
     </div>
-  );
+  )
 }

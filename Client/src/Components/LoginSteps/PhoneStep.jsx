@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import api from "../../utils/api"
 
@@ -6,6 +6,12 @@ export default function PhoneStep({ phone, setPhone, next }) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const phoneField = useRef(null)
+  const isEditing = useRef(Boolean(phone))
+
+  useEffect(() => {
+    if (isEditing.current) phoneField.current?.focus({ preventScroll: true })
+  }, [])
 
   const handleSendOtp = async (event) => {
     event.preventDefault()
@@ -40,6 +46,7 @@ export default function PhoneStep({ phone, setPhone, next }) {
         <input
           type="tel"
           id="sign-in-phone"
+          ref={phoneField}
           autoComplete="tel-national"
           inputMode="numeric"
           aria-describedby={error ? "phone-error" : undefined}

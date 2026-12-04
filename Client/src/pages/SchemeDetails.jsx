@@ -65,7 +65,7 @@ function SchemeDetail({ id }) {
     return (
       <main id="main-content" tabIndex={-1} className="kc-shell kc-details-header">
         <Link className="kc-text-link" to="/home">{t("schemeDetail.back")}</Link>
-        <p className="mt-4" role={failed ? "alert" : "status"}>
+        <p className="kc-detail-status" role={failed ? "alert" : "status"}>
           {t(failed ? "schemeDetail.loadError" : "schemeDetail.loading")}
         </p>
       </main>
@@ -77,7 +77,7 @@ function SchemeDetail({ id }) {
   const benefits = scheme.benefits || empty
   const copy = translated?.lang === lang ? translated : null
   const tags = [
-    copy?.category || scheme.category,
+    scheme.category && t("categories." + scheme.category, { defaultValue: copy?.category || scheme.category }),
     copy?.mode || proc.mode,
     scheme.min_land_acres && t("schemeDetail.minAcre", { n: scheme.min_land_acres }),
     ...(copy?.crops || scheme.supported_crops || []),
@@ -110,7 +110,11 @@ function SchemeDetail({ id }) {
           <h2 id="scheme-sections">{t("schemeDetail.schemeSection")}</h2>
           <ul>
             {sections.map((section) => (
-              <li key={section}><a href={`#${section}`}>{t(`schemeDetail.sidebar.${section}`)}</a></li>
+              <li key={section}>
+                <a href={`#${section}`} aria-current={hash === `#${section}` ? "location" : undefined}>
+                  {t(`schemeDetail.sidebar.${section}`)}
+                </a>
+              </li>
             ))}
           </ul>
         </nav>
@@ -118,7 +122,7 @@ function SchemeDetail({ id }) {
         <div className="kc-details-body">
           {details.financial_assistance_summary && (
             <div className="kc-financial">
-              <strong>{t("schemeDetail.financialAssistance")}</strong>
+              <h2>{t("schemeDetail.financialAssistance")}</h2>
               <p>{copy?.summary || details.financial_assistance_summary}</p>
             </div>
           )}

@@ -1,4 +1,8 @@
 {
+  "speech": {
+    "read": "Read aloud",
+    "stop": "Stop reading"
+  },
   "nav": {
     "primary": "Main navigation",
     "language": "Language: {{language}}",
@@ -68,7 +72,7 @@
     "preparingDownload": "Preparing PDF…",
     "downloadError": "Couldn’t download the PDF. Try again.",
     "loading": "Loading...",
-    "schemeSection": "Scheme Section",
+    "schemeSection": "On this page",
     "back": "\u2190 Back to Schemes",
     "financialAssistance": "Financial Assistance",
     "applyNow": "Apply Now \u2192",
@@ -113,7 +117,7 @@
     "eligibilityDescription": "Use your state, crops, and land size to check which schemes match your farm.",
     "applicationGuide": "Review the documents and steps before applying on the scheme's portal.",
     "heroTitle": "Krishiculture",
-    "heroSubtitle": "Find government subsidies, crop insurance and other benefits. Check eligibility and see how to apply.",
+    "heroSubtitle": "Find government subsidies, crop insurance and welfare schemes for your farm.",
     "checkYourEligibility": "Check Your Eligibility",
     "exploreSchemes": "Explore Schemes",
     "heroNote": "No complex forms. No confusion. Just the right support.",
@@ -190,6 +194,7 @@
     "stepOtp": "OTP",
     "stepDetails": "Details",
     "mobileNumber": "Mobile number",
+    "changePhone": "Change number",
     "invalidPhone": "Enter a valid 10-digit mobile number.",
     "sendFailed": "Couldn’t send the code. Try again.",
     "sendingOtp": "Sending code…",

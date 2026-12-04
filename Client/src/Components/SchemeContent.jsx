@@ -64,164 +64,92 @@ export default function SchemeContent({
 
   return (
     <>
-      {/* ─── DETAILS ─── */}
-      <section tabIndex={-1} id="details" className="mb-14">
-        <h2 className="text-2xl font-bold text-gray-900 mb-5">{t('schemeDetail.content.detailsHeading')}</h2>
-        <p className="text-[16px] text-gray-700 leading-[1.9]">
-          {desc || t('schemeDetail.content.noDescription')}
-        </p>
-
+      <section tabIndex={-1} id="details">
+        <h2>{t("schemeDetail.content.detailsHeading")}</h2>
+        <p>{desc || t("schemeDetail.content.noDescription")}</p>
         {highlights?.length > 0 && (
-          <div className="mt-8">
-            <p className="text-[16px] text-gray-700 leading-[1.9]">
-              {highlights.map((highlight, i) => (
-                <span key={i} className="block mb-4">{highlight}</span>
-              ))}
-            </p>
-          </div>
+          <ul className="kc-detail-list">
+            {highlights.map((highlight, i) => <li key={i}>{highlight}</li>)}
+          </ul>
         )}
-        
       </section>
 
-      {/* ─── BENEFITS ─── */}
-      <section tabIndex={-1} id="benefits" className="mb-14">
-        <h2 className="text-2xl font-bold text-gray-900 mb-5">{t('schemeDetail.content.benefitsHeading')}</h2>
-
+      <section tabIndex={-1} id="benefits">
+        <h2>{t("schemeDetail.content.benefitsHeading")}</h2>
         {assistanceDetails?.length > 0 ? (
-          <div className="space-y-6">
-            {assistanceDetails.map((b, i) => (
-              <div key={i} className="border-l-3 border-emerald-400 pl-5">
-                <h4 className="font-semibold text-gray-900 text-[17px] mb-1">{b.scheme_component}</h4>
-                <p className="text-[16px] text-gray-700 leading-[1.9]">{b.assistance}</p>
-                <div className="mt-3 flex flex-wrap gap-x-8 text-[15px] text-gray-600">
-                  {b.max_limit && (
-                    <span><span className="font-semibold text-gray-800">{t('schemeDetail.content.maxLimit')}</span> {b.max_limit}</span>
-                  )}
-                  {b.implementing_agency && (
-                    <span><span className="font-semibold text-gray-800">{t('schemeDetail.content.agency')}</span> {b.implementing_agency}</span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-[16px] text-gray-400">{t('schemeDetail.content.noBenefits')}</p>
-        )}
-
-        {disbursing && (
-          <p className="mt-5 text-[16px] text-gray-700 leading-[1.9]">
-            <span className="font-semibold text-gray-900">{t('schemeDetail.content.disbursingAuthority')}</span> {disbursing}
-          </p>
-        )}
-      </section>
-
-      {/* ─── ELIGIBILITY ─── */}
-      <section tabIndex={-1} id="eligibility" className="mb-14">
-        <h2 className="text-2xl font-bold text-gray-900 mb-5">{t('schemeDetail.content.eligibilityHeading')}</h2>
-
-        {eligibility?.length > 0 ? (
-          <ul className="space-y-4">
-            {eligibility.map((e, i) => (
-              <li key={i} className="flex items-start gap-3 text-[16px] text-gray-700 leading-[1.9]">
-                <span className="mt-2 w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                {e}
+          <ul className="kc-benefit-list">
+            {assistanceDetails.map((benefit, i) => (
+              <li key={i}>
+                {benefit.scheme_component && <h3>{benefit.scheme_component}</h3>}
+                <p>{benefit.assistance}</p>
+                {benefit.max_limit && (
+                  <p><strong>{t("schemeDetail.content.maxLimit")}</strong> {benefit.max_limit}</p>
+                )}
+                {benefit.implementing_agency && (
+                  <p><strong>{t("schemeDetail.content.agency")}</strong> {benefit.implementing_agency}</p>
+                )}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-[16px] text-gray-400">{t('schemeDetail.content.noEligibility')}</p>
+          <p>{t("schemeDetail.content.noBenefits")}</p>
+        )}
+        {disbursing && (
+          <p><strong>{t("schemeDetail.content.disbursingAuthority")}</strong> {disbursing}</p>
         )}
       </section>
 
-      {/* ─── APPLICATION PROCESS ─── */}
-      <section tabIndex={-1} id="process" className="mb-14">
-        <h2 className="text-2xl font-bold text-gray-900 mb-5">{t('schemeDetail.content.processHeading')}</h2>
+      <section tabIndex={-1} id="eligibility">
+        <h2>{t("schemeDetail.content.eligibilityHeading")}</h2>
+        {eligibility?.length > 0 ? (
+          <ul className="kc-detail-list">
+            {eligibility.map((condition, i) => <li key={i}>{condition}</li>)}
+          </ul>
+        ) : (
+          <p>{t("schemeDetail.content.noEligibility")}</p>
+        )}
+      </section>
 
-        {/* Mode & Portal */}
-        <div className="flex flex-wrap gap-x-10 gap-y-2 mb-6 text-[16px]">
-          {proc.mode && (
-            <div>
-              <span className="font-semibold text-gray-900">{t('schemeDetail.content.mode')} </span>
-              <span className="text-gray-700">{proc.mode}</span>
-            </div>
-          )}
-          {proc.portal_name && (
-            <div>
-              <span className="font-semibold text-gray-900">{t('schemeDetail.content.portal')} </span>
-              <span className="text-gray-700">{proc.portal_name}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Links */}
-        <div className="flex flex-wrap gap-3 mb-6">
+      <section tabIndex={-1} id="process">
+        <h2>{t("schemeDetail.content.processHeading")}</h2>
+        {(proc.mode || proc.portal_name) && (
+          <dl className="kc-portal-facts">
+            {proc.mode && <div><dt>{t("schemeDetail.content.mode")}</dt><dd>{proc.mode}</dd></div>}
+            {proc.portal_name && <div><dt>{t("schemeDetail.content.portal")}</dt><dd>{proc.portal_name}</dd></div>}
+          </dl>
+        )}
+        <div className="kc-portal-actions">
           {proc.portal_url && (
-            <a
-              href={proc.portal_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 bg-emerald-600 text-white px-5 py-2.5 rounded-md text-[15px] font-medium hover:bg-emerald-700 transition"
-            >
-              {t('schemeDetail.content.visitPortal')}
+            <a href={proc.portal_url} target="_blank" rel="noopener noreferrer" className="kc-button kc-button-outline">
+              {t("schemeDetail.content.visitPortal")}
             </a>
           )}
           {proc.application_status_url && proc.application_status_url !== proc.portal_url && (
-            <a
-              href={proc.application_status_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 border border-gray-300 text-gray-700 px-5 py-2.5 rounded-md text-[15px] font-medium hover:bg-gray-50 transition"
-            >
-              {t('schemeDetail.content.checkStatus')}
+            <a href={proc.application_status_url} target="_blank" rel="noopener noreferrer" className="kc-button kc-button-outline">
+              {t("schemeDetail.content.checkStatus")}
             </a>
           )}
         </div>
-
-        {/* Steps */}
         {steps?.length > 0 && (
-          <div className="space-y-0">
-            {steps.map((step, i) => (
-              <div key={i} className="flex gap-3">
-                <div className="flex flex-col items-center">
-                  <div className="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center text-sm font-bold shrink-0">
-                    {i + 1}
-                  </div>
-                  {i < steps.length - 1 && (
-                    <div className="w-px flex-1 bg-emerald-200 my-0.5" />
-                  )}
-                </div>
-                <p className="flex-1 text-[16px] text-gray-700 leading-[1.9] pt-1 pb-4">
-                  {step}
-                </p>
-              </div>
-            ))}
-          </div>
+          <ol className="kc-detail-list">
+            {steps.map((step, i) => <li key={i}>{step}</li>)}
+          </ol>
         )}
-
         {paymentNote && (
-          <p className="mt-4 text-[15px] text-gray-600 border-t border-gray-100 pt-4">
-            <span className="font-semibold text-gray-800">{t('schemeDetail.content.note')}</span> {paymentNote}
-          </p>
+          <p><strong>{t("schemeDetail.content.note")}</strong> {paymentNote}</p>
         )}
       </section>
 
-      {/* ─── DOCUMENTS ─── */}
-      <section tabIndex={-1} id="docs" className="mb-14">
-        <h2 className="text-2xl font-bold text-gray-900 mb-5">{t('schemeDetail.content.docsHeading')}</h2>
-
+      <section tabIndex={-1} id="docs">
+        <h2>{t("schemeDetail.content.docsHeading")}</h2>
         {documents?.length > 0 ? (
-          <ul className="space-y-3">
-            {documents.map((d, i) => (
-              <li key={i} className="flex items-center gap-3 text-[16px] text-gray-700">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                {d}
-              </li>
-            ))}
+          <ul className="kc-detail-list">
+            {documents.map((document, i) => <li key={i}>{document}</li>)}
           </ul>
         ) : (
-          <p className="text-[16px] text-gray-400">{t('schemeDetail.content.noDocs')}</p>
+          <p>{t("schemeDetail.content.noDocs")}</p>
         )}
       </section>
     </>
-  );
+  )
 }

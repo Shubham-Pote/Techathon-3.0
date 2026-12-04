@@ -6,7 +6,6 @@ import PhoneStep from "../Components/LoginSteps/PhoneStep"
 import OtpStep from "../Components/LoginSteps/otpStep"
 import DetailsStep from "../Components/LoginSteps/DetailsStep"
 import { useAuth } from "../context/AuthContext"
-import { LuWheat } from "react-icons/lu"
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -32,6 +31,7 @@ export default function LoginPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="kc-shell kc-auth">
+      <img className="kc-auth-visual" src="/furrow-farm.webp" alt="" width="1448" height="1086" decoding="async" />
       <div className="kc-auth-form">
         <Link className="kc-text-link" to="/home">{t("schemeDetail.back")}</Link>
         <h1 className="kc-display">{t("auth.loginTitle")}</h1>
@@ -55,14 +55,10 @@ export default function LoginPage() {
               setDevOtp(otp)
               setStep(2)
             }} />}
-            {step === 2 && <OtpStep phone={phone} devOtp={devOtp} onSuccess={handleOtpSuccess} />}
+            {step === 2 && <OtpStep phone={phone} devOtp={devOtp} onSuccess={handleOtpSuccess} onChangePhone={() => setStep(1)} />}
             {step === 3 && <DetailsStep onFinish={handleDetailsFinish} />}
           </Motion.div>
         </AnimatePresence>
-      </div>
-      <div className="kc-auth-visual">
-        <img src="/field-portrait.webp" alt="" decoding="async" />
-        <div><LuWheat aria-hidden="true" /><h2 className="kc-display">{t("auth.welcomeTitle")}</h2></div>
       </div>
     </main>
   )

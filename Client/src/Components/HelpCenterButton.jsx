@@ -59,7 +59,14 @@ export default function HelpCenterButton() {
   }
 
   return (
-    <div className="relative" ref={wrapper} onKeyDown={(event) => { if (expanded && event.key === "Escape") close() }}>
+    <div
+      className="relative"
+      ref={wrapper}
+      onKeyDown={(event) => { if (expanded && event.key === "Escape") close() }}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false)
+      }}
+    >
       <button
         ref={trigger}
         type="button"

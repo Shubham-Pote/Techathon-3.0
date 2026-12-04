@@ -43,7 +43,7 @@ export default function LanguageToggle() {
 
   return (
     <div
-      className="relative"
+      className="relative kc-language-toggle"
       ref={wrapper}
       onKeyDown={(event) => { if (open && event.key === "Escape") close() }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
@@ -52,14 +52,15 @@ export default function LanguageToggle() {
         type="button"
         ref={trigger}
         className="kc-nav-control"
-        aria-label={t("nav.language", { language: current.label })}
         aria-expanded={open}
         aria-controls={open ? "site-languages" : undefined}
         onClick={() => setOpen(!open)}
       >
         <FiGlobe aria-hidden="true" />
+        <span className="sr-only">{t("nav.language", { language: "" })}</span>
         <span className="hidden sm:inline" lang={current.code}>{current.native}</span>
         <span className="sm:hidden text-xs">{current.code.toUpperCase()}</span>
+        <span className="sr-only sm:hidden" lang={current.code}>{current.native}</span>
         <FiChevronDown className="hidden sm:inline" aria-hidden="true" />
       </button>
       {open && (

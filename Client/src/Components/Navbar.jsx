@@ -1,6 +1,5 @@
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { FiArrowUpRight } from "react-icons/fi"
 import { LuWheat } from "react-icons/lu"
 import { useAuth } from "../context/AuthContext"
 import LanguageToggle from "./LanguageToggle"
@@ -26,9 +25,9 @@ export default function Navbar() {
           <LanguageToggle />
           {pathname !== "/" && !pathname.startsWith("/login") && <HelpCenterButton />}
           {user ? (
-            <button type="button" className="kc-button kc-nav-login" onClick={logout}>{t("nav.logout")}</button>
+            <button type="button" className="kc-button kc-button-outline kc-nav-login" onClick={logout}>{t("nav.logout")}</button>
           ) : pathname !== "/login" && (
-            <Link className="kc-button kc-nav-login" to="/login">{t("nav.login")} <FiArrowUpRight aria-hidden="true" /></Link>
+            <Link className="kc-button kc-button-outline kc-nav-login" to="/login">{t("nav.login")}</Link>
           )}
         </div>
       </div>

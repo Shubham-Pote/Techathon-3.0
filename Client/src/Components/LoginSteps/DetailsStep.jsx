@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import api from "../../utils/api"
 
@@ -30,6 +30,11 @@ export default function DetailsStep({ onFinish }) {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const stateField = useRef(null)
+
+  useEffect(() => {
+    stateField.current?.focus({ preventScroll: true })
+  }, [])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -81,11 +86,12 @@ export default function DetailsStep({ onFinish }) {
 
       {/* State */}
       <div>
-        <label htmlFor="farm-state" className="block text-sm font-semibold text-gray-700 mb-2">
+        <label htmlFor="farm-state" className="kc-field-label">
           {t("schemes.state")}
         </label>
         <select
           id="farm-state"
+          ref={stateField}
           name="state"
           value={form.state}
           onChange={handleChange}
@@ -101,7 +107,7 @@ export default function DetailsStep({ onFinish }) {
 
       {/* Land Size */}
       <div>
-        <label htmlFor="farm-land" className="block text-sm font-semibold text-gray-700 mb-2">
+        <label htmlFor="farm-land" className="kc-field-label">
           {t("auth.landSize")}
         </label>
         <input
@@ -118,7 +124,7 @@ export default function DetailsStep({ onFinish }) {
 
       {/* Crops multi-select */}
       <fieldset>
-        <legend className="block text-sm font-semibold text-gray-700 mb-2">{t("auth.crops")}</legend>
+        <legend className="kc-field-label">{t("auth.crops")}</legend>
         <div className="kc-crop-options">
           {cropsEnum.map((crop) => (
             <button

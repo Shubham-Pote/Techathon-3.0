@@ -151,7 +151,7 @@ export default function SchemePage({ search = "", category }) {
               {categories.map((c) => (
                 <CheckboxItem
                   key={c}
-                  label={c}
+                  label={t("categories." + c, { defaultValue: c })}
                   checked={categoryFilter.includes(c)}
                   onChange={() =>
                     setCategoryFilter((prev) =>
@@ -257,8 +257,7 @@ export default function SchemePage({ search = "", category }) {
 
         {loading ? (
           <div className="kc-empty" role="status">
-            <div className="w-10 h-10 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin" />
-            <p className="text-slate-500 text-sm">{t('schemes.loading')}</p>
+            <p>{t('schemes.loading')}</p>
           </div>
         ) : failed ? (
           <div className="kc-empty" role="alert">
@@ -318,16 +317,13 @@ function FilterSection({ title, count, children }) {
 
 function CheckboxItem({ label, checked, onChange }) {
   return (
-    <label className={`flex items-center gap-3 text-sm cursor-pointer py-2 px-3 rounded-lg transition-all duration-200 ${
-      checked ? "bg-emerald-50 text-slate-800" : "hover:bg-slate-50 text-slate-600"
-    }`}>
+    <label className="kc-filter-choice">
       <input
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
       />
-      <span className={checked ? "font-medium" : ""}>{label}</span>
+      <span>{label}</span>
     </label>
   )
 }
@@ -335,17 +331,14 @@ function CheckboxItem({ label, checked, onChange }) {
 function RadioItem({ label, value, selected, onChange }) {
   const isSelected = selected === value
   return (
-    <label className={`flex items-center gap-3 text-sm cursor-pointer py-2 px-3 rounded-lg transition-all duration-200 ${
-      isSelected ? "bg-emerald-50 text-slate-800" : "hover:bg-slate-50 text-slate-600"
-    }`}>
+    <label className="kc-filter-choice">
       <input
         type="radio"
         name="eligibility"
         checked={isSelected}
         onChange={() => onChange(value)}
-        className="w-4 h-4 accent-emerald-600 cursor-pointer"
       />
-      <span className={isSelected ? "font-medium" : ""}>{label}</span>
+      <span>{label}</span>
     </label>
   )
 }
@@ -353,17 +346,17 @@ function RadioItem({ label, value, selected, onChange }) {
 function Pagination({ currentPage, totalPages, setCurrentPage }) {
   const { t } = useTranslation()
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
+    <div className="kc-pagination">
 
       <button
         disabled={currentPage === 1}
         onClick={() => setCurrentPage(currentPage - 1)}
-        className="px-4 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition font-medium text-slate-700"
+        className="kc-button kc-button-outline"
       >
         {t('schemes.prev')}
       </button>
 
-      <div className="flex items-center gap-1 mx-2">
+      <div className="kc-pagination-pages">
         {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
           let page
           if (totalPages <= 5) {
@@ -380,11 +373,7 @@ function Pagination({ currentPage, totalPages, setCurrentPage }) {
               key={page}
               aria-current={currentPage === page ? "page" : undefined}
               onClick={() => setCurrentPage(page)}
-              className={`w-9 h-9 text-sm rounded-lg font-medium transition ${
-                currentPage === page
-                  ? "bg-emerald-600 text-white shadow-sm"
-                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
-              }`}
+              className="kc-button kc-button-outline"
             >
               {page}
             </button>
@@ -395,7 +384,7 @@ function Pagination({ currentPage, totalPages, setCurrentPage }) {
       <button
         disabled={currentPage === totalPages}
         onClick={() => setCurrentPage(currentPage + 1)}
-        className="px-4 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition font-medium text-slate-700"
+        className="kc-button kc-button-outline"
       >
         {t('schemes.next')}
       </button>
