@@ -32,7 +32,7 @@ Prerequisites are Node.js 22, npm, and a new disposable PostgreSQL database.
    npm run dev
    ```
 
-   The checked-in migration history covers the early authentication and profile schema. The current Prisma schema also defines schemes and scheme content. Review and create the necessary migrations before deploying schema changes to a persistent database; avoid applying `db push` to production.
+   The checked-in migration history is partial. It omits the current `Farmer.landSizeAcres` and `Farmer.crops` fields and the `Scheme` and `SchemeContent` models, and includes an older `Farmer.district` field that is absent from the current schema. Review and create the necessary migrations before deploying schema changes to a persistent database; avoid applying `db push` to production.
 
    Check the service at <http://localhost:3000/health>. A new development database starts without populated scheme records.
 
