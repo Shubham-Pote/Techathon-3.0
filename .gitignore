@@ -1,0 +1,4 @@
+# Generated QA and browser review artifacts
+/.agents/MCP/
+/Client/.agents/MCP/
+/Client/.agents/.hallmark/
